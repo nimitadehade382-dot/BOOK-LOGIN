@@ -8,30 +8,26 @@
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
     font-family: Georgia, 'Times New Roman', serif;
-    background: #fdf6ec;
-    min-height: 100vh;
-    display: flex; align-items: center; justify-content: center;
-    padding: 20px;
+    background: #fdf6ec; min-height: 100vh;
+    display: flex; align-items: center; justify-content: center; padding: 20px;
   }
   .card {
-    background: #fffdf8;
-    width: 100%; max-width: 420px;
-    border-radius: 12px;
-    border: 1px solid #e8d9c0;
-    box-shadow: 0 8px 30px rgba(139,90,43,0.12);
+    background: #fffdf8; width: 100%; max-width: 440px;
+    border-radius: 12px; border: 1px solid #e8d9c0;
+    box-shadow: 0 8px 30px rgba(139,90,43,.12);
     padding: 40px 34px;
   }
   .logo { text-align: center; font-size: 40px; margin-bottom: 10px; }
   h1 { text-align: center; color: #6b4423; font-size: 26px; margin-bottom: 4px; }
   .sub { text-align: center; color: #a07c5b; font-size: 14px; font-style: italic; margin-bottom: 28px; }
   label { display: block; font-size: 13px; color: #6b4423; margin-bottom: 6px; font-weight: 600; }
-  input {
+  input, select {
     width: 100%; padding: 12px 14px; margin-bottom: 16px;
     border: 1.5px solid #e0cbb0; border-radius: 6px;
     font-size: 14px; font-family: inherit; background: #fff;
     transition: border-color .2s;
   }
-  input:focus { outline: none; border-color: #b06b2f; box-shadow: 0 0 0 3px rgba(176,107,47,.12); }
+  input:focus, select:focus { outline: none; border-color: #b06b2f; box-shadow: 0 0 0 3px rgba(176,107,47,.12); }
   .row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; font-size: 13px; }
   .row a { color: #b06b2f; text-decoration: none; }
   .row a:hover { text-decoration: underline; }
@@ -43,49 +39,135 @@
     cursor: pointer; font-family: inherit; transition: background .2s;
   }
   button:hover { background: #8f5523; }
+  .link-btn {
+    background: none; color: #b06b2f; border: none;
+    font-size: 14px; cursor: pointer; margin-top: 16px;
+    width: 100%; text-align: center; font-weight: 600; padding: 0; font-family: inherit;
+  }
+  .link-btn:hover { text-decoration: underline; }
   .msg {
     margin-top: 18px; padding: 12px; border-radius: 6px;
     background: #e8f5e9; color: #2e7d32; font-size: 14px;
     text-align: center; font-weight: 600; display: none;
   }
   .msg.show { display: block; }
+  .details {
+    margin-top: 12px; padding: 14px; border-radius: 6px;
+    background: #fdf6ec; border: 1px solid #e8d9c0;
+    font-size: 13px; color: #6b4423; text-align: left; display: none;
+  }
+  .details.show { display: block; }
+  .details strong { display: inline-block; width: 110px; color: #b06b2f; }
+  .hidden { display: none; }
 </style>
 </head>
 <body>
   <div class="card">
     <div class="logo">📚</div>
-    <h1>Book Haven</h1>
-    <p class="sub">Your next great read awaits</p>
+    <h1 id="title">Book Haven</h1>
+    <p class="sub" id="subtitle">Your next great read awaits</p>
 
     <form id="loginForm">
       <label>Email Address</label>
       <input type="email" id="email" placeholder="you@example.com" required>
-
       <label>Password</label>
       <input type="password" id="password" placeholder="Enter your password" required>
-
       <div class="row">
-        <label class="remember"><input type="checkbox" id="remember"> Remember me</label>
+        <label class="remember"><input type="checkbox"> Remember me</label>
         <a href="#">Forgot password?</a>
       </div>
-
       <button type="submit">Login</button>
     </form>
 
-    <div class="msg" id="msg">✅ Login Successful! Happy reading 📖</div>
+    <form id="signupForm" class="hidden">
+      <label>Full Name</label>
+      <input type="text" id="sName" placeholder="Enter your full name" required>
+      <label>Email Address</label>
+      <input type="email" id="sEmail" placeholder="you@example.com" required>
+      <label>Phone Number</label>
+      <input type="tel" id="sPhone" placeholder="Enter phone number" required>
+      <label>Favorite Genre</label>
+      <select id="sGenre" required>
+        <option value="">-- Select Genre --</option>
+        <option>Fiction</option>
+        <option>Non-Fiction</option>
+        <option>Mystery</option>
+        <option>Science Fiction</option>
+        <option>Romance</option>
+        <option>Biography</option>
+      </select>
+      <label>Password</label>
+      <input type="password" id="sPassword" placeholder="Create a password" required>
+      <label>Confirm Password</label>
+      <input type="password" id="sConfirm" placeholder="Re-enter password" required>
+      <label class="remember" style="margin-bottom:16px;">
+        <input type="checkbox" id="sTerms" required> I agree to the Terms &amp; Conditions
+      </label>
+      <button type="submit">Create Account</button>
+    </form>
+
+    <div class="msg" id="msg"></div>
+    <div class="details" id="details"></div>
+
+    <button class="link-btn" id="toggleBtn">Don't have an account? Create Account</button>
   </div>
 
 <script>
-  const form = document.getElementById('loginForm');
+  const loginForm = document.getElementById('loginForm');
+  const signupForm = document.getElementById('signupForm');
   const msg = document.getElementById('msg');
-  form.addEventListener('submit', function(e) {
+  const details = document.getElementById('details');
+  const toggleBtn = document.getElementById('toggleBtn');
+  const title = document.getElementById('title');
+  const subtitle = document.getElementById('subtitle');
+  let isLogin = true;
+
+  toggleBtn.addEventListener('click', () => {
+    isLogin = !isLogin;
+    loginForm.classList.toggle('hidden', !isLogin);
+    signupForm.classList.toggle('hidden', isLogin);
+    title.textContent = isLogin ? 'Book Haven' : 'Create Book Haven Account';
+    subtitle.textContent = isLogin ? 'Your next great read awaits' : 'Join and start your reading journey';
+    toggleBtn.textContent = isLogin ? "Don't have an account? Create Account" : 'Already have an account? Login';
+    msg.classList.remove('show');
+    details.classList.remove('show');
+  });
+
+  loginForm.addEventListener('submit', (e) => {
     e.preventDefault();
     const email = document.getElementById('email').value.trim();
     const pass = document.getElementById('password').value.trim();
     if (email && pass) {
       msg.textContent = '✅ Login Successful! Welcome back, ' + email;
       msg.classList.add('show');
+      details.classList.remove('show');
     }
+  });
+
+  signupForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = document.getElementById('sName').value.trim();
+    const email = document.getElementById('sEmail').value.trim();
+    const phone = document.getElementById('sPhone').value.trim();
+    const genre = document.getElementById('sGenre').value;
+    const pass = document.getElementById('sPassword').value;
+    const confirm = document.getElementById('sConfirm').value;
+
+    if (pass !== confirm) {
+      msg.textContent = '❌ Passwords do not match!';
+      msg.classList.add('show');
+      details.classList.remove('show');
+      return;
+    }
+    msg.textContent = '✅ Account Created Successfully!';
+    msg.classList.add('show');
+    details.innerHTML =
+      '<strong>Name:</strong> ' + name + '<br>' +
+      '<strong>Email:</strong> ' + email + '<br>' +
+      '<strong>Phone:</strong> ' + phone + '<br>' +
+      '<strong>Favorite Genre:</strong> ' + genre + '<br>' +
+      '<strong>Password:</strong> ' + '•'.repeat(pass.length);
+    details.classList.add('show');
   });
 </script>
 </body>
